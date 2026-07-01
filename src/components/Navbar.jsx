@@ -1,17 +1,19 @@
 import { Link, useLocation } from 'react-router-dom'
 import { PawPrint, Menu, X } from 'lucide-react'
 import { useState } from 'react'
+import { useAuth } from '../context/AuthContext'
+import UserMenu from './UserMenu'
 
 const navLinks = [
   { to: '/', label: 'Home' },
   { to: '/lost', label: 'Lost Pets' },
   { to: '/found', label: 'Found Pets' },
-  { to: '/report', label: 'Report Pet' },
 ]
 
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false)
   const location = useLocation()
+  const { user, loading } = useAuth()
 
   return (
     <nav className="bg-white/80 backdrop-blur-md border-b border-stone-200 sticky top-0 z-50">
@@ -42,14 +44,38 @@ export default function Navbar() {
             ))}
           </div>
 
-          {/* Report CTA (desktop) */}
-          <div className="hidden md:block">
-            <Link
-              to="/report"
-              className="bg-orange-500 hover:bg-orange-600 text-white px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors shadow-sm shadow-orange-200"
-            >
-              + Report a Pet
-            </Link>
+          {/* Right side */}
+          <div className="hidden md:flex items-center gap-3">
+            {!loading && (
+              <>
+                {user ? (
+                  <>
+                    <Link
+                      to="/report"
+                      className="bg-orange-500 hover:bg-orange-600 text-white px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors shadow-sm shadow-orange-200"
+                    >
+                      + Report a Pet
+                    </Link>
+                    <UserMenu />
+                  </>
+                ) : (
+                  <>
+                    <Link
+                      to="/login"
+                      className="text-stone-600 hover:text-stone-800 px-4 py-2 text-sm font-medium transition-colors"
+                    >
+                      Log in
+                    </Link>
+                    <Link
+                      to="/signup"
+                      className="bg-orange-500 hover:bg-orange-600 text-white px-5 py-2.5 rounded-xl text-sm font-semibold transition-colors shadow-sm shadow-orange-200"
+                    >
+                      Sign Up
+                    </Link>
+                  </>
+                )}
+              </>
+            )}
           </div>
 
           {/* Mobile Hamburger */}
@@ -79,6 +105,41 @@ export default function Navbar() {
               {link.label}
             </Link>
           ))}
+
+          {/* Mobile auth buttons */}
+          {!loading && (
+            <div className="pt-2 border-t border-stone-100 space-y-1">
+              {user ? (
+                <>
+                  <Link
+                    to="/report"
+                    onClick={() => setMobileOpen(false)}
+                    className="block px-4 py-2.5 rounded-lg text-sm font-medium text-orange-600 hover:bg-orange-50"
+                  >
+                    + Report a Pet
+                  </Link>
+                  <UserMenu />
+                </>
+              ) : (
+                <>
+                  <Link
+                    to="/login"
+                    onClick={() => setMobileOpen(false)}
+                    className="block px-4 py-2.5 rounded-lg text-sm font-medium text-stone-600 hover:bg-stone-100"
+                  >
+                    Log in
+                  </Link>
+                  <Link
+                    to="/signup"
+                    onClick={() => setMobileOpen(false)}
+                    className="block px-4 py-2.5 rounded-lg text-sm font-medium text-orange-600 hover:bg-orange-50"
+                  >
+                    Sign Up
+                  </Link>
+                </>
+              )}
+            </div>
+          )}
         </div>
       )}
     </nav>
